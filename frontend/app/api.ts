@@ -1,5 +1,5 @@
 import type {EquipmentCatalogItem,EquipmentStatus} from './types';
-const ROOT=process.env.NEXT_PUBLIC_TIIS_API_URL||'http://localhost:8000';
+const ROOT=process.env.NEXT_PUBLIC_TIIS_API_URL ?? '';
 export async function api<T>(route:string, body?:unknown, method?:string):Promise<T>{
  const res=await fetch(`${ROOT}${route}`,{
   method:method||(body===undefined?'GET':'POST'),

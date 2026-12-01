@@ -2,13 +2,18 @@
 # ==============================================================================
 # TIIS Chiller Plant Simulation Software - Single-File Linux Server Launcher
 # ==============================================================================
+# Default Ports (avoids 8000, 7300, 5001, 5002, 5003, 5004, 5006, 5008, 18789):
+#   - Frontend Web (Next.js + /api proxy): 5010
+#   - Backend API  (FastAPI / Uvicorn)   : 8010 (internal loopback by default)
+#
 # Usage:
-#   bash run_linux_server.sh                     # Install, build, and start in background
-#   bash run_linux_server.sh --host 10.10.1.50   # Specify server IP or domain
-#   bash run_linux_server.sh --foreground        # Run in foreground (Ctrl+C to stop)
-#   bash run_linux_server.sh --stop              # Stop background services
-#   bash run_linux_server.sh --status            # Show service status
-#   bash run_linux_server.sh --logs              # Tail service logs
+#   bash run_linux_server.sh                       # Install, build, start in background
+#   bash run_linux_server.sh --host tiis.basjti.com # Optional public host/domain
+#   bash run_linux_server.sh --web-port 5010 --api-port 8010
+#   bash run_linux_server.sh --foreground          # Run in foreground (Ctrl+C to stop)
+#   bash run_linux_server.sh --stop                # Stop background services
+#   bash run_linux_server.sh --status              # Show service status
+#   bash run_linux_server.sh --logs                # Tail service logs
 #
 # One-liner on a fresh Linux server:
 #   curl -fsSL https://raw.githubusercontent.com/basjayateknik-cpu/TIIS/main/run_linux_server.sh -o run_linux_server.sh && bash run_linux_server.sh
@@ -16,10 +21,12 @@
 set -euo pipefail
 
 REPO_URL="${TIIS_REPO_URL:-https://github.com/basjayateknik-cpu/TIIS.git}"
-API_PORT="${TIIS_API_PORT:-8000}"
-WEB_PORT="${TIIS_WEB_PORT:-3000}"
-BIND_HOST="${TIIS_BIND_HOST:-0.0.0.0}"
+API_PORT="${TIIS_API_PORT:-8010}"
+WEB_PORT="${TIIS_WEB_PORT:-5010}"
+WEB_BIND_HOST="${TIIS_BIND_HOST:-0.0.0.0}"
+API_BIND_HOST="${TIIS_API_BIND_HOST:-127.0.0.1}"
 PUBLIC_HOST="${TIIS_PUBLIC_HOST:-}"
+RESERVED_PORTS=(8000 7300 5001 5002 5003 5004 5006 5008 18789)
 ACTION="start"
 FOREGROUND="false"
 
@@ -30,11 +37,11 @@ while [[ $# -gt 0 ]]; do
       shift 2
       ;;
     --api-port)
-      API_PORT="${2:-8000}"
+      API_PORT="${2:-8010}"
       shift 2
       ;;
     --web-port)
-      WEB_PORT="${2:-3000}"
+      WEB_PORT="${2:-5010}"
       shift 2
       ;;
     --foreground|-f)
@@ -54,7 +61,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     --help|-h)
-      sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *)
@@ -66,6 +73,18 @@ done
 
 log() { echo "[TIIS] $*"; }
 err() { echo "[TIIS ERROR] $*" >&2; }
+
+for rp in "${RESERVED_PORTS[@]}"; do
+  if [[ "$API_PORT" == "$rp" || "$WEB_PORT" == "$rp" ]]; then
+    err "Port $rp is in the reserved/excluded list (${RESERVED_PORTS[*]}). Choose a different port."
+    exit 1
+  fi
+done
+
+if [[ "$API_PORT" == "$WEB_PORT" ]]; then
+  err "API_PORT ($API_PORT) and WEB_PORT ($WEB_PORT) cannot be identical."
+  exit 1
+fi
 
 # Determine project root (either current dir / script dir, or clone into ./TIIS)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -128,12 +147,12 @@ stop_services() {
 
 show_status() {
   if is_running "$API_PID_FILE"; then
-    log "Backend API : RUNNING (PID $(cat "$API_PID_FILE")) on port $API_PORT"
+    log "Backend API : RUNNING (PID $(cat "$API_PID_FILE")) on ${API_BIND_HOST}:${API_PORT}"
   else
     log "Backend API : STOPPED"
   fi
   if is_running "$WEB_PID_FILE"; then
-    log "Frontend Web: RUNNING (PID $(cat "$WEB_PID_FILE")) on port $WEB_PORT"
+    log "Frontend Web: RUNNING (PID $(cat "$WEB_PID_FILE")) on ${WEB_BIND_HOST}:${WEB_PORT}"
   else
     log "Frontend Web: STOPPED"
   fi
@@ -230,8 +249,22 @@ ensure_system_deps() {
 
 ensure_system_deps
 
-# Stop any prior instance cleanly before rebuild/restart
+# Stop any prior TIIS instance before checking port availability
 stop_services
+
+check_port_free() {
+  local port="$1"
+  local label="$2"
+  if python3 -c "import socket,sys; s=socket.socket(); rc=s.connect_ex(('127.0.0.1', int(sys.argv[1]))); s.close(); sys.exit(0 if rc != 0 else 1)" "$port"; then
+    return 0
+  else
+    err "Port $port ($label) is already in use by another service. Specify a free port with --web-port / --api-port."
+    exit 1
+  fi
+}
+
+check_port_free "$API_PORT" "Backend API"
+check_port_free "$WEB_PORT" "Frontend Web"
 
 # Load .env if present
 if [[ -f "$APP_DIR/.env" ]]; then
@@ -241,18 +274,21 @@ if [[ -f "$APP_DIR/.env" ]]; then
   set +a
 fi
 
-export TIIS_ALLOWED_ORIGINS="${TIIS_ALLOWED_ORIGINS:-http://localhost:${WEB_PORT},http://127.0.0.1:${WEB_PORT},http://${PUBLIC_HOST}:${WEB_PORT}}"
-export NEXT_PUBLIC_TIIS_API_URL="${NEXT_PUBLIC_TIIS_API_URL:-http://${PUBLIC_HOST}:${API_PORT}}"
+# Frontend uses same-origin /api/* rewrites proxied to 127.0.0.1:API_PORT,
+# so published domains (e.g. Cloudflare Tunnel) and LAN IPs work with a single port.
+export TIIS_INTERNAL_API_URL="http://127.0.0.1:${API_PORT}"
+export NEXT_PUBLIC_TIIS_API_URL=""
+export TIIS_ALLOWED_ORIGINS="${TIIS_ALLOWED_ORIGINS:-http://localhost:${WEB_PORT},http://127.0.0.1:${WEB_PORT},http://${PUBLIC_HOST}:${WEB_PORT},https://${PUBLIC_HOST}}"
 
-log "Configuring Backend (Python venv + FastAPI)..."
+log "Configuring Backend (Python venv + FastAPI on ${API_BIND_HOST}:${API_PORT})..."
 if [[ ! -d "$APP_DIR/backend/.venv" ]]; then
   python3 -m venv "$APP_DIR/backend/.venv"
 fi
 "$APP_DIR/backend/.venv/bin/python" -m pip install --upgrade pip >/dev/null
 "$APP_DIR/backend/.venv/bin/pip" install -r "$APP_DIR/backend/requirements.txt"
 
-log "Configuring Frontend (Next.js production build)..."
-log "API URL baked into frontend build: $NEXT_PUBLIC_TIIS_API_URL"
+log "Configuring Frontend (Next.js production build on ${WEB_BIND_HOST}:${WEB_PORT})..."
+log "Same-origin /api/* proxy -> $TIIS_INTERNAL_API_URL"
 cd "$APP_DIR/frontend"
 npm install --no-audit --no-fund
 rm -rf .next
@@ -263,26 +299,25 @@ if [[ "$FOREGROUND" == "true" ]]; then
   log "Starting TIIS in foreground mode (Ctrl+C to stop)..."
   (
     cd "$APP_DIR/backend"
-    exec "$APP_DIR/backend/.venv/bin/uvicorn" tiis.api:app --host "$BIND_HOST" --port "$API_PORT"
+    exec "$APP_DIR/backend/.venv/bin/uvicorn" tiis.api:app --host "$API_BIND_HOST" --port "$API_PORT"
   ) &
   API_PID=$!
   echo "$API_PID" > "$API_PID_FILE"
   trap 'stop_services' EXIT INT TERM
   cd "$APP_DIR/frontend"
-  exec npm run start -- -H "$BIND_HOST" -p "$WEB_PORT"
+  exec npm run start -- -H "$WEB_BIND_HOST" -p "$WEB_PORT"
 fi
 
-log "Starting Backend API in background on ${BIND_HOST}:${API_PORT}..."
-nohup bash -c "cd '$APP_DIR/backend' && exec '$APP_DIR/backend/.venv/bin/uvicorn' tiis.api:app --host '$BIND_HOST' --port '$API_PORT'" \
+log "Starting Backend API in background on ${API_BIND_HOST}:${API_PORT}..."
+nohup bash -c "cd '$APP_DIR/backend' && exec '$APP_DIR/backend/.venv/bin/uvicorn' tiis.api:app --host '$API_BIND_HOST' --port '$API_PORT'" \
   >"$LOG_DIR/api.log" 2>&1 &
 echo $! > "$API_PID_FILE"
 
-log "Starting Frontend Web in background on ${BIND_HOST}:${WEB_PORT}..."
-nohup bash -c "cd '$APP_DIR/frontend' && exec npm run start -- -H '$BIND_HOST' -p '$WEB_PORT'" \
+log "Starting Frontend Web in background on ${WEB_BIND_HOST}:${WEB_PORT}..."
+nohup bash -c "cd '$APP_DIR/frontend' && exec npm run start -- -H '$WEB_BIND_HOST' -p '$WEB_PORT'" \
   >"$LOG_DIR/web.log" 2>&1 &
 echo $! > "$WEB_PID_FILE"
 
-# Wait for API healthcheck
 API_OK=0
 for _ in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:${API_PORT}/api/health" >/dev/null 2>&1; then
@@ -296,10 +331,10 @@ sleep 2
 echo ""
 log "=================================================================="
 log "TIIS Chiller Plant Simulator is UP!"
-log "  Web App  : http://${PUBLIC_HOST}:${WEB_PORT}"
-log "  API Docs : http://${PUBLIC_HOST}:${API_PORT}/docs"
-log "  API Health: $([[ $API_OK -eq 1 ]] && echo 'OK' || echo 'Check logs')"
-log "  Logs     : bash $0 --logs"
-log "  Status   : bash $0 --status"
-log "  Stop     : bash $0 --stop"
+log "  Web App (Tunnel/LAN) : http://${PUBLIC_HOST}:${WEB_PORT}"
+log "  API Internal         : http://${API_BIND_HOST}:${API_PORT} (proxied via /api/*)"
+log "  API Health           : $([[ $API_OK -eq 1 ]] && echo 'OK' || echo 'Check logs')"
+log "  Logs                 : bash $0 --logs"
+log "  Status               : bash $0 --status"
+log "  Stop                 : bash $0 --stop"
 log "=================================================================="
