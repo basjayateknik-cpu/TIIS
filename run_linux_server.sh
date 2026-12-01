@@ -336,11 +336,6 @@ nohup bash -c "cd '$APP_DIR/backend' && exec '$APP_DIR/backend/.venv/bin/uvicorn
   >"$LOG_DIR/api.log" 2>&1 &
 echo $! > "$API_PID_FILE"
 
-log "Starting Frontend Web in background on ${WEB_BIND_HOST}:${WEB_PORT}..."
-nohup bash -c "cd '$APP_DIR/frontend' && exec '$APP_DIR/frontend/node_modules/.bin/next' start -H '$WEB_BIND_HOST' -p '$WEB_PORT'" \
-  >"$LOG_DIR/web.log" 2>&1 &
-echo $! > "$WEB_PID_FILE"
-
 API_OK=0
 for _ in $(seq 1 30); do
   if curl -fsS "http://127.0.0.1:${API_PORT}/api/health" >/dev/null 2>&1; then
@@ -349,6 +344,17 @@ for _ in $(seq 1 30); do
   fi
   sleep 1
 done
+
+if [[ "$API_OK" -ne 1 ]]; then
+  err "Backend API failed to become healthy on 127.0.0.1:${API_PORT}. Last 30 lines of api.log:"
+  tail -n 30 "$LOG_DIR/api.log" || true
+  exit 1
+fi
+
+log "Starting Frontend Web in background on ${WEB_BIND_HOST}:${WEB_PORT}..."
+nohup bash -c "cd '$APP_DIR/frontend' && exec '$APP_DIR/frontend/node_modules/.bin/next' start -H '$WEB_BIND_HOST' -p '$WEB_PORT'" \
+  >"$LOG_DIR/web.log" 2>&1 &
+echo $! > "$WEB_PID_FILE"
 
 sleep 2
 echo ""
