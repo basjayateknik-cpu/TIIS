@@ -1,0 +1,2 @@
+﻿step,load_tr,total_kw,kw_per_tr,chws_c,cw_entering_c,active_chillers,feasible,reason
+1,900.0,654.39,0.7271,6.5,30.43,CH-01+CH-02,True,

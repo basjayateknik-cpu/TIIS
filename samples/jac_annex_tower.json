@@ -1,0 +1,661 @@
+{
+  "plant": {
+    "id": "jac-annex-tower",
+    "name": "JAC \u00b7 Annex Tower (2,110 TR)",
+    "chillers": [
+      {
+        "id": "CH-01",
+        "name": "York YK750 #1",
+        "capacity_tr": 750.0,
+        "nominal_kw_per_tr": 0.5095,
+        "min_plr": 0.15,
+        "max_plr": 1.0,
+        "max_load_limit_pct": 100.0,
+        "status": "auto",
+        "evap_min_flow_m3h": 85.0,
+        "evap_max_flow_m3h": 420.0,
+        "cond_flow_m3h": 466.3,
+        "rated_chws_c": 8.0,
+        "rated_cwe_c": 29.44,
+        "min_chws_c": 5.0,
+        "max_chws_c": 10.0,
+        "part_load_curve": [
+          {
+            "load_pct": 15.0,
+            "kw": 87.23,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 20.0,
+            "kw": 104.1,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 25.0,
+            "kw": 119.5,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 30.0,
+            "kw": 134.9,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 35.0,
+            "kw": 149.25,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 40.0,
+            "kw": 163.6,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 45.0,
+            "kw": 178.8,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 50.0,
+            "kw": 194.0,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 55.0,
+            "kw": 212.0,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 60.0,
+            "kw": 230.0,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 65.0,
+            "kw": 246.8,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 70.0,
+            "kw": 263.6,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 75.0,
+            "kw": 284.1,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 80.0,
+            "kw": 304.6,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 85.0,
+            "kw": 323.55,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 90.0,
+            "kw": 342.5,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 95.0,
+            "kw": 362.3,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 100.0,
+            "kw": 382.1,
+            "kw_per_tr": null
+          }
+        ]
+      },
+      {
+        "id": "CH-02",
+        "name": "York YK750 #2",
+        "capacity_tr": 750.0,
+        "nominal_kw_per_tr": 0.5095,
+        "min_plr": 0.15,
+        "max_plr": 1.0,
+        "max_load_limit_pct": 100.0,
+        "status": "auto",
+        "evap_min_flow_m3h": 85.0,
+        "evap_max_flow_m3h": 420.0,
+        "cond_flow_m3h": 466.3,
+        "rated_chws_c": 8.0,
+        "rated_cwe_c": 29.44,
+        "min_chws_c": 5.0,
+        "max_chws_c": 10.0,
+        "part_load_curve": [
+          {
+            "load_pct": 15.0,
+            "kw": 87.23,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 20.0,
+            "kw": 104.1,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 25.0,
+            "kw": 119.5,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 30.0,
+            "kw": 134.9,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 35.0,
+            "kw": 149.25,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 40.0,
+            "kw": 163.6,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 45.0,
+            "kw": 178.8,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 50.0,
+            "kw": 194.0,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 55.0,
+            "kw": 212.0,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 60.0,
+            "kw": 230.0,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 65.0,
+            "kw": 246.8,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 70.0,
+            "kw": 263.6,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 75.0,
+            "kw": 284.1,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 80.0,
+            "kw": 304.6,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 85.0,
+            "kw": 323.55,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 90.0,
+            "kw": 342.5,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 95.0,
+            "kw": 362.3,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 100.0,
+            "kw": 382.1,
+            "kw_per_tr": null
+          }
+        ]
+      },
+      {
+        "id": "CH-03",
+        "name": "York YK305 #3",
+        "capacity_tr": 305.0,
+        "nominal_kw_per_tr": 0.5833,
+        "min_plr": 0.2,
+        "max_plr": 1.0,
+        "max_load_limit_pct": 100.0,
+        "status": "auto",
+        "evap_min_flow_m3h": 50.0,
+        "evap_max_flow_m3h": 200.0,
+        "cond_flow_m3h": 194.8,
+        "rated_chws_c": 8.0,
+        "rated_cwe_c": 29.44,
+        "min_chws_c": 5.0,
+        "max_chws_c": 10.0,
+        "part_load_curve": [
+          {
+            "load_pct": 20.0,
+            "kw": 39.93,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 25.0,
+            "kw": 46.8,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 30.0,
+            "kw": 53.67,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 35.0,
+            "kw": 59.965,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 40.0,
+            "kw": 66.26,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 45.0,
+            "kw": 71.745,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 50.0,
+            "kw": 77.23,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 55.0,
+            "kw": 84.89,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 60.0,
+            "kw": 92.55,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 65.0,
+            "kw": 100.975,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 70.0,
+            "kw": 109.4,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 75.0,
+            "kw": 119.675,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 80.0,
+            "kw": 129.95,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 85.0,
+            "kw": 140.225,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 90.0,
+            "kw": 150.5,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 95.0,
+            "kw": 164.2,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 100.0,
+            "kw": 177.9,
+            "kw_per_tr": null
+          }
+        ]
+      },
+      {
+        "id": "CH-04",
+        "name": "York YK305 #4",
+        "capacity_tr": 305.0,
+        "nominal_kw_per_tr": 0.5833,
+        "min_plr": 0.2,
+        "max_plr": 1.0,
+        "max_load_limit_pct": 100.0,
+        "status": "auto",
+        "evap_min_flow_m3h": 50.0,
+        "evap_max_flow_m3h": 200.0,
+        "cond_flow_m3h": 194.8,
+        "rated_chws_c": 8.0,
+        "rated_cwe_c": 29.44,
+        "min_chws_c": 5.0,
+        "max_chws_c": 10.0,
+        "part_load_curve": [
+          {
+            "load_pct": 20.0,
+            "kw": 39.93,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 25.0,
+            "kw": 46.8,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 30.0,
+            "kw": 53.67,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 35.0,
+            "kw": 59.965,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 40.0,
+            "kw": 66.26,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 45.0,
+            "kw": 71.745,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 50.0,
+            "kw": 77.23,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 55.0,
+            "kw": 84.89,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 60.0,
+            "kw": 92.55,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 65.0,
+            "kw": 100.975,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 70.0,
+            "kw": 109.4,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 75.0,
+            "kw": 119.675,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 80.0,
+            "kw": 129.95,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 85.0,
+            "kw": 140.225,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 90.0,
+            "kw": 150.5,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 95.0,
+            "kw": 164.2,
+            "kw_per_tr": null
+          },
+          {
+            "load_pct": 100.0,
+            "kw": 177.9,
+            "kw_per_tr": null
+          }
+        ]
+      }
+    ],
+    "pumps": [
+      {
+        "id": "P-CHW-01",
+        "service": "chw",
+        "starter": "VSD",
+        "rated_flow_m3h": 250.0,
+        "rated_head_m": 29.87,
+        "rated_motor_kw": 37.0,
+        "pump_efficiency": 0.74,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      },
+      {
+        "id": "P-CHW-02",
+        "service": "chw",
+        "starter": "VSD",
+        "rated_flow_m3h": 250.0,
+        "rated_head_m": 29.87,
+        "rated_motor_kw": 37.0,
+        "pump_efficiency": 0.74,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      },
+      {
+        "id": "P-CHW-03",
+        "service": "chw",
+        "starter": "VSD",
+        "rated_flow_m3h": 250.0,
+        "rated_head_m": 29.87,
+        "rated_motor_kw": 37.0,
+        "pump_efficiency": 0.74,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      },
+      {
+        "id": "P-CHW-04",
+        "service": "chw",
+        "starter": "VSD",
+        "rated_flow_m3h": 250.0,
+        "rated_head_m": 29.87,
+        "rated_motor_kw": 37.0,
+        "pump_efficiency": 0.74,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      },
+      {
+        "id": "P-CW-01",
+        "service": "cw",
+        "starter": "DOL",
+        "rated_flow_m3h": 350.0,
+        "rated_head_m": 18.29,
+        "rated_motor_kw": 30.0,
+        "pump_efficiency": 0.851,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      },
+      {
+        "id": "P-CW-02",
+        "service": "cw",
+        "starter": "DOL",
+        "rated_flow_m3h": 350.0,
+        "rated_head_m": 18.29,
+        "rated_motor_kw": 30.0,
+        "pump_efficiency": 0.851,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      },
+      {
+        "id": "P-CW-03",
+        "service": "cw",
+        "starter": "DOL",
+        "rated_flow_m3h": 350.0,
+        "rated_head_m": 18.29,
+        "rated_motor_kw": 30.0,
+        "pump_efficiency": 0.851,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      },
+      {
+        "id": "P-CW-04",
+        "service": "cw",
+        "starter": "DOL",
+        "rated_flow_m3h": 350.0,
+        "rated_head_m": 18.29,
+        "rated_motor_kw": 30.0,
+        "pump_efficiency": 0.851,
+        "motor_efficiency": 0.939,
+        "vsd_efficiency": 0.97,
+        "min_hz": 30.0,
+        "max_hz": 50.0,
+        "curve": []
+      }
+    ],
+    "towers": [
+      {
+        "id": "CT-01",
+        "fan_starter": "VSD",
+        "rated_rejection_kw": 3300.0,
+        "fan_kw": 22.0,
+        "min_fan_speed_pct": 50.0
+      },
+      {
+        "id": "CT-02",
+        "fan_starter": "VSD",
+        "rated_rejection_kw": 3300.0,
+        "fan_kw": 22.0,
+        "min_fan_speed_pct": 50.0
+      },
+      {
+        "id": "CT-03",
+        "fan_starter": "VSD",
+        "rated_rejection_kw": 1400.0,
+        "fan_kw": 11.0,
+        "min_fan_speed_pct": 50.0
+      },
+      {
+        "id": "CT-04",
+        "fan_starter": "VSD",
+        "rated_rejection_kw": 1400.0,
+        "fan_kw": 11.0,
+        "min_fan_speed_pct": 50.0
+      }
+    ],
+    "branches": [
+      {
+        "id": "AHU-North",
+        "length_m": 180.0,
+        "diameter_mm": 300.0,
+        "roughness_mm": 0.045,
+        "minor_k": 14.0,
+        "equipment_dp_kpa": 40.0,
+        "load_share_pct": 45.0,
+        "valve_kvs": 700.0
+      },
+      {
+        "id": "AHU-South",
+        "length_m": 220.0,
+        "diameter_mm": 250.0,
+        "roughness_mm": 0.045,
+        "minor_k": 16.0,
+        "equipment_dp_kpa": 45.0,
+        "load_share_pct": 35.0,
+        "valve_kvs": 550.0
+      },
+      {
+        "id": "FCU-Podium",
+        "length_m": 240.0,
+        "diameter_mm": 200.0,
+        "roughness_mm": 0.045,
+        "minor_k": 18.0,
+        "equipment_dp_kpa": 38.0,
+        "load_share_pct": 20.0,
+        "valve_kvs": 400.0
+      }
+    ],
+    "design_load_tr": 2110.0,
+    "design_delta_t_c": 7.0,
+    "wet_bulb_c": 25.8,
+    "tariff_idr_kwh": 1500.0,
+    "tariff_wbp_idr_kwh": 1500.0,
+    "tariff_lwbp_idr_kwh": 1500.0,
+    "max_terminal_chws_c": 8.0,
+    "cw_design_head_m": 18.29
+  },
+  "scenario": {
+    "name": "JAC Annex \u00b7 January Profile",
+    "cooling_load_tr": 1500.0,
+    "chws_setpoint_c": 8.0,
+    "chws_min_c": 6.5,
+    "chws_max_c": 8.0,
+    "min_dp_kpa": 75.0,
+    "chw_pump_mode": "auto",
+    "cw_pump_mode": "auto",
+    "tower_mode": "auto",
+    "tower_fixed_fan_pct": 100.0,
+    "force_chillers": {},
+    "max_plr_pct": {},
+    "profile_tr": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1500.0,
+      1425.0,
+      1581.83,
+      1708.83,
+      1603.0,
+      1835.62,
+      1772.25,
+      1730.0,
+      1708.83,
+      1335.0,
+      289.75,
+      231.5,
+      216.08,
+      0.0,
+      0.0
+    ],
+    "interval_hours": 1.0,
+    "start_hour": 0,
+    "optimize": false
+  }
+}
