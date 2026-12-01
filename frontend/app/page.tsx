@@ -143,7 +143,7 @@ export default function TIISApp(){
  }
  function saveSnapshot(){if(!sc)return;const next=[...snapshots,{label:sc.name,scenario:clon(sc)}];setSnapshots(next);localStorage.setItem('tiis_scenarios',JSON.stringify(next));setMessage(`Scenario "${sc.name}" tersimpan pada browser.`)}
  function exportProject(){if(!plant||!sc)return;const blob=new Blob([JSON.stringify({plant,scenario:sc},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='TIIS_Project.json';a.click();URL.revokeObjectURL(url)}
- async function importProject(file:File){try{const obj=JSON.parse(await file.text());if(!obj.plant?.chillers||!obj.scenario)throw Error('Invalid TIIS project JSON');setPlant(obj.plant);setSc(obj.scenario);setDirty(true);setMessage('File proyek dimuat. Periksa seluruh data teknik sebelum simulasi.')}catch(e){setMessage(String(e))}}
+ async function importProject(file:File){try{const obj=JSON.parse(await file.text());const nextPlant:Plant=obj.plant?.chillers?obj.plant:(obj.chillers?obj:null);if(!nextPlant)throw Error('Invalid TIIS project JSON');const nextSc:Scenario=obj.scenario||sc!;const saved=await api<{id:string;version:number}>('/api/projects',nextPlant,'PUT');const list=await api<Array<{id:string;name:string;version:number;updated_utc:string}>>('/api/projects');setProjectList(list);setPlant(nextPlant);setVersion(saved.version);setSc(nextSc);setBaselineSc(nextSc);setDirty(false);const sim=await api<Result>('/api/simulate',{plant:nextPlant,scenario:nextSc});setResult(sim);setBaseline(sim);setAnalysis(await api<Analysis>('/api/analyze',sim));setShowNewProject(false);setMessage(`Proyek "${nextPlant.name}" diimpor & tersimpan ke database (v${saved.version}).`)}catch(e){setMessage(String(e))}}
  const currentResult=!dirty&&first?.feasible?first:undefined;
  const breakdown=currentResult?.breakdown_kw||{chillers:0,chw_pumps:0,cw_pumps:0,cooling_towers:0};
  const pieData=[{name:'Chiller',value:breakdown.chillers},{name:'CHW Pump',value:breakdown.chw_pumps},{name:'CW Pump',value:breakdown.cw_pumps},{name:'Cooling Tower',value:breakdown.cooling_towers}];
@@ -436,6 +436,11 @@ export default function TIISApp(){
        <NumberField label="Wet Bulb (°C)" value={newProjForm.wet_bulb_c} step={0.1} onChange={v=>setNewProjForm({...newProjForm,wet_bulb_c:v})}/>
        <NumberField label="CHW Design ΔT (°C)" value={newProjForm.design_delta_t_c} step={0.1} onChange={v=>setNewProjForm({...newProjForm,design_delta_t_c:v})}/>
        <NumberField label="Tarif Listrik (Rp/kWh)" value={newProjForm.tariff_idr_kwh} onChange={v=>setNewProjForm({...newProjForm,tariff_idr_kwh:v})}/>
+      </div>
+      <div className="uploadBox" style={{marginTop:12}}>
+       <div className="flex"><Upload size={16}/><strong>Atau Import File Project JSON dari Laptop</strong></div>
+       <small>Pilih file <code>.json</code> (contoh: <code>jac_annex_tower.json</code>) untuk langsung masuk ke database.</small>
+       <input aria-label="Import project JSON from modal" type="file" accept=".json" onChange={e=>{const f=e.target.files?.[0];if(f)importProject(f)}}/>
       </div>
      </div>
      <div className="eqModalFoot">

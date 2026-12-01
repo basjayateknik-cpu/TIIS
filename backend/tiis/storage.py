@@ -7,6 +7,7 @@ from pathlib import Path
 from sqlalchemy import create_engine, MetaData, Table, Column, String, Integer, Text, select, insert, update, delete
 from .demo import demo_plant
 from .equipment_library import EquipmentCatalogItem, build_seed_equipment_catalog
+from .schemas import Plant
 
 DB_FILE=Path(os.getenv('TIIS_DATABASE_PATH',Path(__file__).parents[2]/'tiis_local.db'))
 DB_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -39,6 +40,13 @@ def init_db():
         if old is None:
             p=demo_plant()
             conn.execute(insert(projects).values(id=p.id,name=p.name,version=1,payload=p.model_dump_json(),updated_utc=utc_now()))
+        jac_file=Path(__file__).parents[2]/'samples'/'jac_annex_tower.json'
+        if jac_file.exists():
+            jac_old=conn.execute(select(projects.c.id).where(projects.c.id=='jac-annex-tower')).first()
+            if jac_old is None:
+                jac_raw=json.loads(jac_file.read_text(encoding='utf-8'))
+                jac_plant=Plant(**jac_raw['plant'])
+                conn.execute(insert(projects).values(id=jac_plant.id,name=jac_plant.name,version=1,payload=jac_plant.model_dump_json(),updated_utc=utc_now()))
         existing_eq=conn.execute(select(equipment_catalog.c.id)).first()
         if existing_eq is None:
             for item in build_seed_equipment_catalog():
