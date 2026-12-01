@@ -145,16 +145,22 @@ stop_services() {
       local pid
       pid="$(cat "$pfile")"
       log "Stopping $label (PID $pid)..."
+      pkill -TERM -P "$pid" 2>/dev/null || true
       kill "$pid" 2>/dev/null || true
       for _ in $(seq 1 15); do
         kill -0 "$pid" 2>/dev/null || break
         sleep 0.5
       done
+      pkill -KILL -P "$pid" 2>/dev/null || true
       kill -9 "$pid" 2>/dev/null || true
       stopped=1
     fi
     rm -f "$pfile"
   done
+  # Also clean up any orphaned child processes belonging to this APP_DIR
+  pkill -TERM -f "$APP_DIR/frontend/node_modules/.bin/next" 2>/dev/null || true
+  pkill -TERM -f "$APP_DIR/backend/.venv/bin/uvicorn" 2>/dev/null || true
+  sleep 1
   if [[ "$stopped" -eq 0 ]]; then
     log "No running TIIS processes found."
   else
@@ -322,7 +328,7 @@ if [[ "$FOREGROUND" == "true" ]]; then
   echo "$API_PID" > "$API_PID_FILE"
   trap 'stop_services' EXIT INT TERM
   cd "$APP_DIR/frontend"
-  exec npm run start -- -H "$WEB_BIND_HOST" -p "$WEB_PORT"
+  exec "$APP_DIR/frontend/node_modules/.bin/next" start -H "$WEB_BIND_HOST" -p "$WEB_PORT"
 fi
 
 log "Starting Backend API in background on ${API_BIND_HOST}:${API_PORT}..."
@@ -331,7 +337,7 @@ nohup bash -c "cd '$APP_DIR/backend' && exec '$APP_DIR/backend/.venv/bin/uvicorn
 echo $! > "$API_PID_FILE"
 
 log "Starting Frontend Web in background on ${WEB_BIND_HOST}:${WEB_PORT}..."
-nohup bash -c "cd '$APP_DIR/frontend' && exec npm run start -- -H '$WEB_BIND_HOST' -p '$WEB_PORT'" \
+nohup bash -c "cd '$APP_DIR/frontend' && exec '$APP_DIR/frontend/node_modules/.bin/next' start -H '$WEB_BIND_HOST' -p '$WEB_PORT'" \
   >"$LOG_DIR/web.log" 2>&1 &
 echo $! > "$WEB_PID_FILE"
 
