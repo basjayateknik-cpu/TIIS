@@ -29,6 +29,7 @@ PUBLIC_HOST="${TIIS_PUBLIC_HOST:-}"
 RESERVED_PORTS=(8000 7300 5001 5002 5003 5004 5006 5008 18789)
 ACTION="start"
 FOREGROUND="false"
+UPDATE_REPO="false"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -43,6 +44,10 @@ while [[ $# -gt 0 ]]; do
     --web-port)
       WEB_PORT="${2:-5010}"
       shift 2
+      ;;
+    --update|-u)
+      UPDATE_REPO="true"
+      shift
       ;;
     --foreground|-f)
       FOREGROUND="true"
@@ -90,8 +95,16 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -d "$SCRIPT_DIR/backend/tiis" && -d "$SCRIPT_DIR/frontend/app" ]]; then
   APP_DIR="$SCRIPT_DIR"
+  if [[ "$UPDATE_REPO" == "true" && -d "$APP_DIR/.git" ]]; then
+    log "Pulling latest updates in $APP_DIR ..."
+    git -C "$APP_DIR" pull --ff-only || true
+  fi
 elif [[ -d "$PWD/backend/tiis" && -d "$PWD/frontend/app" ]]; then
   APP_DIR="$PWD"
+  if [[ "$UPDATE_REPO" == "true" && -d "$APP_DIR/.git" ]]; then
+    log "Pulling latest updates in $APP_DIR ..."
+    git -C "$APP_DIR" pull --ff-only || true
+  fi
 else
   APP_DIR="${TIIS_INSTALL_DIR:-$PWD/TIIS}"
   if [[ ! -d "$APP_DIR/.git" ]]; then
@@ -102,6 +115,10 @@ else
     log "Updating existing repository in $APP_DIR ..."
     git -C "$APP_DIR" pull --ff-only || true
   fi
+fi
+
+if [[ -d "$APP_DIR/.git" ]]; then
+  log "Using commit $(git -C "$APP_DIR" rev-parse --short HEAD 2>/dev/null || echo 'unknown')"
 fi
 
 cd "$APP_DIR"

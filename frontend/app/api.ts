@@ -1,7 +1,14 @@
 import type {EquipmentCatalogItem,EquipmentStatus} from './types';
-const ROOT=process.env.NEXT_PUBLIC_TIIS_API_URL ?? '';
+
+function getRoot():string{
+ const configured=process.env.NEXT_PUBLIC_TIIS_API_URL??'';
+ if(typeof window!=='undefined'&&window.location.protocol==='https:'&&configured.startsWith('http://')){
+  return '';
+ }
+ return configured;
+}
 export async function api<T>(route:string, body?:unknown, method?:string):Promise<T>{
- const res=await fetch(`${ROOT}${route}`,{
+ const res=await fetch(`${getRoot()}${route}`,{
   method:method||(body===undefined?'GET':'POST'),
   headers: body===undefined?undefined:{'Content-Type':'application/json'},
   body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'
@@ -11,18 +18,18 @@ export async function api<T>(route:string, body?:unknown, method?:string):Promis
 }
 export async function downloadReport(result:unknown,ext:'pdf'|'csv',baseline?:unknown){
  const body=ext==='pdf'&&baseline?{result,baseline}:result;
- const response=await fetch(`${ROOT}/api/reports/${ext}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const response=await fetch(`${getRoot()}/api/reports/${ext}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!response.ok)throw Error(await response.text());
  const blob=await response.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`TIIS_Simulation_Report.${ext}`;a.click();URL.revokeObjectURL(url);
 }
 export async function uploadPumpCurve(file:File){
  const f=new FormData();f.append('file',file);
- const res=await fetch(`${ROOT}/api/equipment/pump-curve-csv`,{method:'POST',body:f});
+ const res=await fetch(`${getRoot()}/api/equipment/pump-curve-csv`,{method:'POST',body:f});
  if(!res.ok)throw new Error(await res.text());return res.json() as Promise<{points:{flow_m3h:number;head_m:number;efficiency_pct:number}[]}>;
 }
 export async function uploadChillerCurve(file:File){
  const f=new FormData();f.append('file',file);
- const res=await fetch(`${ROOT}/api/equipment/chiller-curve-csv`,{method:'POST',body:f});
+ const res=await fetch(`${getRoot()}/api/equipment/chiller-curve-csv`,{method:'POST',body:f});
  if(!res.ok)throw new Error(await res.text());return res.json() as Promise<{points:{load_pct:number;kw?:number|null;kw_per_tr?:number|null}[]}>;
 }
 export function fetchEquipmentCatalog(){

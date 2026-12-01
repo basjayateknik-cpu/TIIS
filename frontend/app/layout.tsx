@@ -20,6 +20,9 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: 'TIIS | Chiller Plant Simulation Software',
   description: 'Tekind Intelligent Integrated System · PT Jaya Teknik Indonesia',
+  icons: {
+    icon: '/tiis-icon.svg',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
