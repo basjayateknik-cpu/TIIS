@@ -67,6 +67,8 @@ export default function TIISApp(){
  const [version,setVersion]=useState<number|undefined>(undefined);
  const [projectList,setProjectList]=useState<Array<{id:string;name:string;version:number;updated_utc:string}>>([]);
  const [snapshots,setSnapshots]=useState<Array<{label:string;scenario:Scenario}>>([]);
+ const [showNewProject,setShowNewProject]=useState(false);
+ const [newProjForm,setNewProjForm]=useState({name:'',template:'clone',design_load_tr:1500,wet_bulb_c:26.0,design_delta_t_c:5.5,tariff_idr_kwh:1550});
  const first=result?.points?.[0];
  useEffect(()=>{(async()=>{try{const demo=await api<{plant:Plant;scenario:Scenario}>('/api/demo');setPlant(demo.plant);setSc(demo.scenario);setBaselineSc(demo.scenario);api<Array<{id:string;name:string;version:number;updated_utc:string}>>('/api/projects').then(setProjectList).catch(()=>{});const old=localStorage.getItem('tiis_scenarios');if(old)setSnapshots(JSON.parse(old));const r=await api<Result>('/api/simulate',{plant:demo.plant,scenario:demo.scenario});setResult(r);setBaseline(r);setAnalysis(await api<Analysis>('/api/analyze',r));}catch(e){setMessage(`Backend belum terhubung: ${String(e)}. Jalankan FastAPI pada port 8000.`)}})()},[]);
  const patchSc=(p:Partial<Scenario>)=>{setDirty(true);setSc(s=>s?{...s,...p}:s)};
@@ -101,6 +103,44 @@ export default function TIISApp(){
     setResult(sim);setBaseline(sim);setAnalysis(await api<Analysis>('/api/analyze',sim));
     setPage('Dashboard');setMessage(`Proyek "${nextPlant.name}" dimuat (v${res.version}).`);
  }catch(e){setMessage(String(e))}finally{setBusy(false)}}
+ async function createNewProject(e:React.FormEvent){
+    e.preventDefault();
+    if(!plant||!sc||!newProjForm.name.trim())return;
+    setBusy(true);
+    try{
+      const slug=newProjForm.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'project';
+      const id=`${slug}-${Date.now()%10000}`;
+      const base=clon(plant);
+      const targetLoad=Math.max(100,Number(newProjForm.design_load_tr)||plant.design_load_tr);
+      const count=newProjForm.template==='datacenter'?4:3;
+      const capPerChiller=Math.round(targetLoad/count);
+      const nextPlant:Plant={
+        ...base,
+        id,
+        name:newProjForm.name.trim(),
+        design_load_tr:targetLoad,
+        wet_bulb_c:Number(newProjForm.wet_bulb_c)||26.0,
+        design_delta_t_c:Number(newProjForm.design_delta_t_c)||5.5,
+        tariff_idr_kwh:Number(newProjForm.tariff_idr_kwh)||1550,
+        chillers:newProjForm.template==='clone'?base.chillers:Array.from({length:count},(_,i)=>({
+          ...clon(base.chillers[0]),
+          id:`CH-${String(i+1).padStart(2,'0')}`,
+          name:`Water Cooled Chiller ${i+1}`,
+          capacity_tr:capPerChiller,
+        })),
+      };
+      const saved=await api<{id:string;version:number}>('/api/projects',nextPlant,'PUT');
+      const list=await api<Array<{id:string;name:string;version:number;updated_utc:string}>>('/api/projects');
+      setProjectList(list);
+      const nextSc:Scenario={...sc,name:'S1 · Existing operation',cooling_load_tr:Math.round(targetLoad*0.7),profile_tr:[]};
+      setPlant(nextPlant);setVersion(saved.version);setSc(nextSc);setBaselineSc(nextSc);setDirty(false);
+      const sim=await api<Result>('/api/simulate',{plant:nextPlant,scenario:nextSc});
+      setResult(sim);setBaseline(sim);setAnalysis(await api<Analysis>('/api/analyze',sim));
+      setShowNewProject(false);
+      setNewProjForm({name:'',template:'clone',design_load_tr:1500,wet_bulb_c:26.0,design_delta_t_c:5.5,tariff_idr_kwh:1550});
+      setMessage(`Proyek baru "${nextPlant.name}" dibuat dan tersimpan ke database (v${saved.version}).`);
+    }catch(err){setMessage(String(err))}finally{setBusy(false)}
+ }
  function saveSnapshot(){if(!sc)return;const next=[...snapshots,{label:sc.name,scenario:clon(sc)}];setSnapshots(next);localStorage.setItem('tiis_scenarios',JSON.stringify(next));setMessage(`Scenario "${sc.name}" tersimpan pada browser.`)}
  function exportProject(){if(!plant||!sc)return;const blob=new Blob([JSON.stringify({plant,scenario:sc},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='TIIS_Project.json';a.click();URL.revokeObjectURL(url)}
  async function importProject(file:File){try{const obj=JSON.parse(await file.text());if(!obj.plant?.chillers||!obj.scenario)throw Error('Invalid TIIS project JSON');setPlant(obj.plant);setSc(obj.scenario);setDirty(true);setMessage('File proyek dimuat. Periksa seluruh data teknik sebelum simulasi.')}catch(e){setMessage(String(e))}}
@@ -132,10 +172,32 @@ export default function TIISApp(){
      <FolderOpen size={17}/>
      <span style={{flex:1}}>
       <small>Project</small>
-      <select aria-label="Select Project" value={plant.id} onChange={e=>loadProjectById(e.target.value)} style={{border:0,padding:0,height:20,fontWeight:700,fontSize:12,background:'transparent',width:'100%'}}>
+      <select
+       aria-label="Select Project"
+       value={plant.id}
+       onChange={e=>{
+        const val=e.target.value;
+        if(val==='__new__'){setNewProjForm(f=>({...f,design_load_tr:plant.design_load_tr,wet_bulb_c:plant.wet_bulb_c,design_delta_t_c:plant.design_delta_t_c,tariff_idr_kwh:plant.tariff_idr_kwh}));setShowNewProject(true);return;}
+        if(val==='__manage__'){setPage('Project List');return;}
+        loadProjectById(val);
+       }}
+       style={{border:0,padding:0,height:20,fontWeight:700,fontSize:12,background:'transparent',width:'100%'}}
+      >
        {projectList.length?projectList.map(p=><option key={p.id} value={p.id}>{p.name}</option>):<option value={plant.id}>{plant.name}</option>}
+       <option disabled value="__sep__">──────────────</option>
+       <option value="__new__">+ Tambah Project Baru...</option>
+       <option value="__manage__">Kelola / Daftar Project...</option>
       </select>
      </span>
+     <button
+      type="button"
+      className="eqIconBtn"
+      title="Tambah Project Baru"
+      aria-label="Tambah Project Baru"
+      onClick={()=>{setNewProjForm(f=>({...f,design_load_tr:plant.design_load_tr,wet_bulb_c:plant.wet_bulb_c,design_delta_t_c:plant.design_delta_t_c,tariff_idr_kwh:plant.tariff_idr_kwh}));setShowNewProject(true)}}
+     >
+      <Plus size={15}/>
+     </button>
     </div>
     <div className="topProject"><Layers3 size={17}/><span><small>Scenario</small><strong>{sc.name}</strong></span></div>
     <div className="topLoad"><Snowflake size={18}/><span>Cooling Load</span><input aria-label="Cooling Load" type="range" min={100} max={plant.design_load_tr} value={sc.cooling_load_tr} onChange={e=>patchSc({cooling_load_tr:Number(e.target.value)})}/><b>{fmt(sc.cooling_load_tr,0)} TR ({fmt(sc.cooling_load_tr/plant.design_load_tr*100,0)}%)</b></div>
@@ -207,7 +269,7 @@ export default function TIISApp(){
    </>;
    })()}
    {page==='Project List'&&<>
-     <HeaderTitle title="Project Management" subtitle="Buat, muat, dan simpan proyek TIIS"><button className="primaryButton" onClick={()=>{patchPlant({id:`project-${Date.now()}`,name:'New Chiller Plant Project'});setVersion(undefined);setPage('Project Settings')}}><Plus size={15}/> New Project</button></HeaderTitle>
+     <HeaderTitle title="Project Management" subtitle="Buat, muat, dan simpan proyek TIIS"><button className="primaryButton" onClick={()=>{setNewProjForm(f=>({...f,design_load_tr:plant.design_load_tr,wet_bulb_c:plant.wet_bulb_c,design_delta_t_c:plant.design_delta_t_c,tariff_idr_kwh:plant.tariff_idr_kwh}));setShowNewProject(true)}}><Plus size={15}/> New Project</button></HeaderTitle>
      <Panel title="Active Project" icon={FolderOpen}><div className="projectCard"><div className="projectIcon"><Layers3 size={32}/></div><div><h3>{plant.name}</h3><p>Plant capacity: {fmt(plant.design_load_tr,0)} TR · Chillers: {plant.chillers.length} · Pumps: {plant.pumps.length} · Cooling towers: {plant.towers.length}</p><span className="muted">Project ID: {plant.id}</span></div><button className="outlineButton" onClick={()=>setPage('Project Settings')}>Edit Project</button></div></Panel>
      <div style={{height:14}}/>
      <Panel title="Saved Projects (Database)" icon={Database} action={<button className="subButton" onClick={()=>api<Array<{id:string;name:string;version:number;updated_utc:string}>>('/api/projects').then(setProjectList).catch(()=>{})}><RefreshCw size={13}/> Refresh</button>}>
@@ -351,5 +413,37 @@ export default function TIISApp(){
    </>}
    </main>
   </div>
+  {showNewProject&&<div className="eqModalBackdrop" onClick={()=>setShowNewProject(false)}>
+   <div className="eqModalCard" onClick={e=>e.stopPropagation()}>
+    <div className="eqModalHead"><h3>Tambah Project Baru</h3><button className="eqIconBtn" onClick={()=>setShowNewProject(false)}><X size={16}/></button></div>
+    <form onSubmit={createNewProject}>
+     <div className="eqModalBody">
+      <div className="formGrid">
+       <Field label="Nama Project"><input required placeholder="Contoh: Office Tower B · Jakarta" value={newProjForm.name} onChange={e=>setNewProjForm({...newProjForm,name:e.target.value})}/></Field>
+       <Field label="Template Konfigurasi">
+        <select value={newProjForm.template} onChange={e=>{
+         const t=e.target.value;
+         const presetLoad=t==='office'?1500:t==='hospital'?1200:t==='datacenter'?2400:plant.design_load_tr;
+         setNewProjForm({...newProjForm,template:t,design_load_tr:presetLoad});
+        }}>
+         <option value="clone">Clone Active Plant ({plant.name})</option>
+         <option value="office">Office Tower Standard (3 Chillers)</option>
+         <option value="hospital">Hospital 24/7 (3 Chillers)</option>
+         <option value="datacenter">Data Center (4 Chillers)</option>
+        </select>
+       </Field>
+       <NumberField label="Design Load (TR)" value={newProjForm.design_load_tr} onChange={v=>setNewProjForm({...newProjForm,design_load_tr:v})}/>
+       <NumberField label="Wet Bulb (°C)" value={newProjForm.wet_bulb_c} step={0.1} onChange={v=>setNewProjForm({...newProjForm,wet_bulb_c:v})}/>
+       <NumberField label="CHW Design ΔT (°C)" value={newProjForm.design_delta_t_c} step={0.1} onChange={v=>setNewProjForm({...newProjForm,design_delta_t_c:v})}/>
+       <NumberField label="Tarif Listrik (Rp/kWh)" value={newProjForm.tariff_idr_kwh} onChange={v=>setNewProjForm({...newProjForm,tariff_idr_kwh:v})}/>
+      </div>
+     </div>
+     <div className="eqModalFoot">
+      <button type="button" className="outlineButton" onClick={()=>setShowNewProject(false)}>Batal</button>
+      <button type="submit" className="primaryButton" disabled={isBusy}><Plus size={14}/> Buat &amp; Simpan Project</button>
+     </div>
+    </form>
+   </div>
+  </div>}
  </div>;
 }
